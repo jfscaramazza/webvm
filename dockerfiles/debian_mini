@@ -4,7 +4,8 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN set -eux; \
 	apt-get clean; \
 	for attempt in 1 2 3 4 5; do \
-		if apt-get update -o Acquire::Retries=5; then break; fi; \
+		if apt-get update -o Acquire::Retries=5 && apt-cache show gcc >/dev/null 2>&1; then break; fi; \
+		apt-get clean; \
 		if [ "$attempt" = "5" ]; then exit 1; fi; \
 		sleep 15; \
 	done
