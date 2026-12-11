@@ -124,12 +124,9 @@ jobs:
         shell: bash
         run: |
           DEBIAN_IP=$(getent ahostsv4 deb.debian.org | awk 'NR==1 {print $1}')
-          SECURITY_IP=$(getent ahostsv4 deb.debian-security | awk 'NR==1 {print $1}')
           test -n "$DEBIAN_IP"
-          test -n "$SECURITY_IP"
           docker build . --tag $TAG --file "$DOCKERFILE_PATH" --platform=i386 --network=host \
-            --add-host="deb.debian.org:$DEBIAN_IP" \
-            --add-host="deb.debian-security:$SECURITY_IP"
+            --add-host="deb.debian.org:$DEBIAN_IP"
       
       # Run the docker image so that we can export the container.
       # Run the Docker container with the Google Public DNS nameservers: 8.8.8.8, 8.8.4.4
