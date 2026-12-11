@@ -1,7 +1,13 @@
 FROM --platform=linux/386 docker.io/i386/debian:bookworm
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get clean && apt-get update && apt-get -y upgrade
+RUN set -eux; \
+	apt-get clean; \
+	for attempt in 1 2 3 4 5; do \
+		if apt-get update -o Acquire::Retries=5; then break; fi; \
+		if [ "$attempt" = "5" ]; then exit 1; fi; \
+		sleep 15; \
+	done
 RUN apt-get -y install apt-utils gcc \
 	python3 vim unzip ruby nodejs \
 	fakeroot dbus base whiptail hexedit \
