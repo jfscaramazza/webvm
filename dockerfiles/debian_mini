@@ -1,20 +1,19 @@
+FROM --platform=linux/amd64 docker.io/debian:bookworm AS i386-packages
+ARG DEBIAN_FRONTEND=noninteractive
+
+RUN dpkg --add-architecture i386 && apt-get update -o Acquire::Retries=5 && \
+	apt-get -y --download-only install gcc:i386 \
+	python3:i386 vim:i386 unzip:i386 ruby:i386 nodejs:i386 \
+	fakeroot:i386 dbus:i386 whiptail:i386 hexedit:i386 \
+	patch:i386 wamerican:i386 ucf:i386 manpages:i386 \
+	file:i386 luajit:i386 make:i386 lua5.3:i386 dialog:i386 curl:i386 \
+	less:i386 cowsay netcat-openbsd:i386
+
 FROM --platform=linux/386 docker.io/i386/debian:bookworm
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN set -eux; \
-	apt-get clean; \
-	for attempt in 1 2 3 4 5; do \
-		if apt-get update -o Acquire::Retries=5 && apt-cache show gcc >/dev/null 2>&1; then break; fi; \
-		apt-get clean; \
-		if [ "$attempt" = "5" ]; then exit 1; fi; \
-		sleep 15; \
-	done
-RUN apt-get -y install apt-utils gcc \
-	python3 vim unzip ruby nodejs \
-	fakeroot dbus base whiptail hexedit \
-	patch wamerican ucf manpages \
-	file luajit make lua5.3 dialog curl \
-	less cowsay netcat-openbsd
+COPY --from=i386-packages /var/cache/apt/archives/*.deb /tmp/packages/
+RUN dpkg -i /tmp/packages/*.deb && rm -rf /tmp/packages
 RUN useradd -m user && echo "user:password" | chpasswd
 COPY --chown=user:user ./examples /home/user/examples
 RUN chmod -R +x  /home/user/examples/lua
