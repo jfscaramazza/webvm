@@ -120,13 +120,7 @@ jobs:
       - run: sudo mkdir -p $DEPLOY_DIR
 
       # Build the i386 Dockerfile image.
-      - name: Build the i386 Dockerfile image.
-        shell: bash
-        run: |
-          DEBIAN_IP=$(getent ahostsv4 deb.debian.org | awk 'NR==1 {print $1}')
-          test -n "$DEBIAN_IP"
-          docker build . --tag $TAG --file "$DOCKERFILE_PATH" --platform=i386 \
-            --add-host="deb.debian.org:$DEBIAN_IP"
+      - run: docker build . --tag $TAG --file "$DOCKERFILE_PATH" --platform=i386
       
       # Run the docker image so that we can export the container.
       # Run the Docker container with the Google Public DNS nameservers: 8.8.8.8, 8.8.4.4
