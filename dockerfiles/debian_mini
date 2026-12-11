@@ -6,7 +6,7 @@ RUN apt-get update -o Acquire::Retries=5 && apt-get install -y dpkg-dev && \
 	apt-get -y --download-only install gcc:i386 \
 	python3:i386 vim:i386 unzip:i386 ruby:i386 nodejs:i386 \
 	fakeroot:i386 dbus:i386 whiptail:i386 hexedit:i386 \
-	patch:i386 wamerican:i386 ucf:i386 manpages:i386 \
+	patch:i386 wamerican:i386 ucf:i386 \
 	file:i386 luajit:i386 make:i386 lua5.3:i386 dialog:i386 curl:i386 \
 	less:i386 cowsay netcat-openbsd:i386 && \
 	mkdir -p /tmp/aptrepo && \
@@ -20,7 +20,7 @@ COPY --from=i386-packages /tmp/aptrepo /tmp/aptrepo
 RUN echo 'deb [trusted=yes] file:/tmp/aptrepo ./' > /etc/apt/sources.list && \
 	apt-get update -o Acquire::Retries=5 && \
 	apt-get install -y gcc python3 vim unzip ruby nodejs \
-	fakeroot dbus whiptail hexedit patch wamerican ucf manpages \
+	fakeroot dbus whiptail hexedit patch wamerican ucf \
 	file luajit make lua5.3 dialog curl less cowsay netcat-openbsd && \
 	rm -rf /tmp/aptrepo
 RUN useradd -m user && echo "user:password" | chpasswd
