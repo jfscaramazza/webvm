@@ -1,7 +1,8 @@
 FROM --platform=linux/amd64 docker.io/debian:bookworm AS i386-packages
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN dpkg --add-architecture i386 && apt-get update -o Acquire::Retries=5 && \
+RUN apt-get update -o Acquire::Retries=5 && apt-get install -y dpkg-dev && \
+	dpkg --add-architecture i386 && apt-get update -o Acquire::Retries=5 && \
 	apt-get -y --download-only install beef:i386 bsdgames:i386 bsdmainutils:i386 ca-certificates:i386 \
 	cowsay:i386 cpio:i386 cron:i386 curl:i386 dmidecode:i386 dmsetup:i386 g++:i386 gcc:i386 gdbm-l10n:i386 git:i386 \
 	hexedit:i386 ifupdown:i386 init:i386 logrotate:i386 lsb-base:i386 lshw:i386 lua5.3:i386 luajit:i386 lynx:i386 make:i386 \
@@ -9,14 +10,26 @@ RUN dpkg --add-architecture i386 && apt-get update -o Acquire::Retries=5 && \
 	python3-jinja2:i386 python3-numpy:i386 python3-pandas:i386 python3-pip:i386 python3-scipy:i386 \
 	python3-six:i386 python3-yaml:i386 readline-common:i386 rsyslog:i386 ruby:i386 sensible-utils:i386 \
 	ssh:i386 systemd:i386 systemd-sysv:i386 tasksel:i386 tasksel-data:i386 udev:i386 vim:i386 wget:i386 whiptail:i386 \
-	xxd:i386 iptables:i386 isc-dhcp-client:i386 isc-dhcp-common:i386 kmod:i386 less:i386 netcat-openbsd:i386
+	xxd:i386 iptables:i386 isc-dhcp-client:i386 isc-dhcp-common:i386 kmod:i386 less:i386 netcat-openbsd:i386 && \
+	mkdir -p /tmp/aptrepo && \
+	find /var/cache/apt/archives -maxdepth 1 -type f -name '*.deb' -exec cp {} /tmp/aptrepo/ \; && \
+	cd /tmp/aptrepo && dpkg-scanpackages . /dev/null > Packages
 
 FROM --platform=linux/386 docker.io/i386/debian:bookworm
 ARG DEBIAN_FRONTEND=noninteractive
 
-COPY --from=i386-packages /var/cache/apt/archives/*.deb /tmp/packages/
-RUN find /tmp/packages -type f -name '*_amd64.deb' -delete && \
-	dpkg -i /tmp/packages/*.deb && rm -rf /tmp/packages
+COPY --from=i386-packages /tmp/aptrepo /tmp/aptrepo
+RUN echo 'deb [trusted=yes] file:/tmp/aptrepo ./' > /etc/apt/sources.list && \
+	apt-get update -o Acquire::Retries=5 && \
+	apt-get install -y beef bsdgames bsdmainutils ca-certificates \
+	cowsay cpio cron curl dmidecode dmsetup g++ gcc gdbm-l10n git \
+	hexedit ifupdown init logrotate lsb-base lshw lua5.3 luajit lynx make \
+	nano netbase nodejs openssl procps python3 python3-cryptography \
+	python3-jinja2 python3-numpy python3-pandas python3-pip python3-scipy \
+	python3-six python3-yaml readline-common rsyslog ruby sensible-utils \
+	ssh systemd systemd-sysv tasksel tasksel-data udev vim wget whiptail \
+	xxd iptables isc-dhcp-client isc-dhcp-common kmod less netcat-openbsd && \
+	rm -rf /tmp/aptrepo
 # Make a user, then copy over the /example directory
 RUN useradd -m user && echo "user:password" | chpasswd
 COPY --chown=user:user ./examples /home/user/examples
